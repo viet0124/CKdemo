@@ -5,7 +5,7 @@
 > - **Bài báo nâng cao (Tái lập):** *Chain-of-Thought Prompting Elicits Reasoning in Large Language Models* (Wei et al., NeurIPS 2022, arXiv:2201.11903v6)
 
 ## 1. Thành viên nhóm & Phân công
-Chi tiết tại [docs/work_division_3_members.md](docs/work_division_3_members.md).
+Chi tiết tại [docs/work_division_3_members.md](docs/work_division_3_members.md) và quy chuẩn Git/Branch/PR tại [docs/git_workflow.md](docs/git_workflow.md).
 
 | STT | Họ và tên | MSSV | Phụ trách chính |
 | :---: | :--- | :--- | :--- |
