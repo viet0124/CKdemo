@@ -1,0 +1,87 @@
+{
+  "model": "TBD-Group-Primary-Model",
+  "hardware": "TBD",
+  "seed": 42,
+  "benchmarks": {
+    "GSM8K": {
+      "owner": "TV1",
+      "n_eval": 200,
+      "standard": null,
+      "cot": null,
+      "cot_ext_calc": null
+    },
+    "SVAMP": {
+      "owner": "TV1",
+      "n_eval": 200,
+      "standard": null,
+      "cot": null,
+      "cot_ext_calc": null
+    },
+    "MAWPS_MultiArith": {
+      "owner": "TV1",
+      "n_eval": 200,
+      "standard": null,
+      "cot": null
+    },
+    "CSQA": {
+      "owner": "TV2",
+      "n_eval": 200,
+      "standard": null,
+      "cot": null
+    },
+    "StrategyQA": {
+      "owner": "TV2",
+      "n_eval": 200,
+      "standard": null,
+      "cot": null
+    },
+    "Sports_Understanding": {
+      "owner": "TV2",
+      "n_eval": 200,
+      "standard": null,
+      "cot": null
+    },
+    "Last_Letter_2_ID": {
+      "owner": "TV3",
+      "n_eval": 200,
+      "standard": null,
+      "cot": null
+    },
+    "Last_Letter_4_OOD": {
+      "owner": "TV3",
+      "n_eval": 200,
+      "standard": null,
+      "cot": null
+    },
+    "Coin_Flip_2_ID": {
+      "owner": "TV3",
+      "n_eval": 200,
+      "standard": null,
+      "cot": null
+    },
+    "Coin_Flip_4_OOD": {
+      "owner": "TV3",
+      "n_eval": 200,
+      "standard": null,
+      "cot": null
+    }
+  },
+  "ablations_gsm8k": {
+    "owner": "TV2",
+    "standard": null,
+    "cot": null,
+    "equation_only": null,
+    "variable_compute": null,
+    "cot_after_answer": null,
+    "annotator_B": null,
+    "annotator_C": null
+  },
+  "error_analysis_gsm8k": {
+    "owner": "TV3",
+    "n_errors_inspected": 0,
+    "calculator_error_only_pct": null,
+    "symbol_mapping_error_pct": null,
+    "one_step_missing_pct": null,
+    "semantic_or_incoherent_pct": null
+  }
+}

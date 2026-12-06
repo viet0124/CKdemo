@@ -1,0 +1,52 @@
+# Thiết lập thực nghiệm tái lập của nhóm (điều chỉnh theo tài nguyên tính toán)
+# HƯỚNG DẪN: Cập nhật mục `models`, `datasets.eval_subset_size` và `hardware` theo thực tế nhóm chạy.
+
+seed: 42
+
+# Gợi ý: chọn 2-3 kích thước mô hình cùng họ để kiểm chứng đường cong scaling (Emergent Ability)
+# Ví dụ chạy local/Colab (Ollama/vLLM/HF) hoặc API tương thích OpenAI (Groq/OpenRouter/Gemini/OpenAI):
+models:
+  small:
+    name: "TBD-Small-1.5B-or-3B"       # vd: qwen2.5:1.5b / llama-3.2-3b-instruct
+    params_b: 1.5
+    provider: "mock"                   # đổi thành "openai_compatible" khi chạy thật
+    base_url: "http://localhost:11434/v1"
+  medium:
+    name: "TBD-Medium-7B-or-8B"        # vd: qwen2.5:7b / llama-3.1-8b-instruct
+    params_b: 7.0
+    provider: "mock"
+    base_url: "http://localhost:11434/v1"
+  large:
+    name: "TBD-Large-14B-or-70B-API"   # vd: qwen2.5:14b / llama-3.3-70b-versatile (Groq)
+    params_b: 14.0
+    provider: "mock"
+    base_url: "https://api.groq.com/openai/v1"
+
+decoding:
+  strategy: "greedy"
+  temperature: 0.0
+  max_tokens: 256
+
+prompting_modes:
+  main: ["standard", "cot"]
+  ablations: ["equation_only", "variable_compute", "cot_after_answer"]
+  annotators: ["A", "B", "C"]
+  shot_sweep: [1, 2, 4, 8]
+
+datasets:
+  # Giảm kích thước tập test có kiểm soát (cố định seed=42) để phù hợp GPU/quota API
+  arithmetic:
+    GSM8K: { eval_subset_size: 200, shots: 8 }
+    SVAMP: { eval_subset_size: 200, shots: 8 }
+    MAWPS_MultiArith: { eval_subset_size: 200, shots: 8 }
+  commonsense:
+    CSQA: { eval_subset_size: 200, shots: 7 }
+    StrategyQA: { eval_subset_size: 200, shots: 6 }
+    Sports_Understanding: { eval_subset_size: 200, shots: 8 }
+  symbolic:
+    Last_Letter_Concat: { n_eval: 200, in_domain_words: 2, ood_words: [3, 4], shots: 4 }
+    Coin_Flip: { n_eval: 200, in_domain_flips: 2, ood_flips: [3, 4], shots: 8 }
+
+hardware:
+  environment: "TBD (vd: Google Colab T4 16GB / Kaggle P100 / Local RTX / Groq API)"
+  notes: "Ghi rõ thời gian chạy, chi phí/quota API và lý do chọn subset size để giải thích trong báo cáo."

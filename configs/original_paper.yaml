@@ -1,0 +1,54 @@
+# Thiết lập gốc từ bài báo:
+# Wei et al. (2022), "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models" (NeurIPS 2022)
+# Baseline đối chiếu: Brown et al. (2020), "Language Models are Few-Shot Learners" (NeurIPS 2020)
+
+paper:
+  title: "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models"
+  authors: "Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter, Fei Xia, Ed H. Chi, Quoc V. Le, Denny Zhou"
+  venue: "NeurIPS 2022 (arXiv:2201.11903v6)"
+  baseline_paper: "Language Models are Few-Shot Learners (Brown et al., NeurIPS 2020)"
+
+models:
+  - family: "GPT-3"
+    variants: ["text-ada-001 (350M)", "text-babbage-001 (1.3B)", "text-curie-001 (6.7B)", "text-davinci-002 (175B)"]
+  - family: "LaMDA"
+    variants: ["420M", "2B", "8B", "68B", "137B"]
+  - family: "PaLM"
+    variants: ["8B", "62B", "540B"]
+  - family: "UL2"
+    variants: ["20B"]
+  - family: "Codex"
+    variants: ["code-davinci-002"]
+
+decoding:
+  strategy: "greedy"
+  temperature: 0.0
+  seeds:
+    LaMDA: 5   # 5 random exemplar orders
+    others: 1  # single exemplar order
+
+datasets:
+  arithmetic:
+    GSM8K: { n_eval: 1319, shots: 8, prompt_table: "Table 20" }
+    SVAMP: { n_eval: 1000, shots: 8, prompt_table: "Table 20" }
+    ASDiv: { n_eval: 2096, shots: 8, prompt_table: "Table 20" }
+    AQuA: { n_eval: 254, shots: 4, prompt_table: "Table 21" }
+    MAWPS_SingleOp: { n_eval: 562, shots: 8, prompt_table: "Table 20" }
+    MAWPS_SingleEq: { n_eval: 508, shots: 8, prompt_table: "Table 20" }
+    MAWPS_AddSub: { n_eval: 395, shots: 8, prompt_table: "Table 20" }
+    MAWPS_MultiArith: { n_eval: 600, shots: 8, prompt_table: "Table 20" }
+  commonsense:
+    CSQA: { shots: 7, prompt_table: "Table 24" }
+    StrategyQA: { shots: 6, prompt_table: "Table 25" }
+    Date_Understanding: { shots: 6, prompt_table: "Table 26" }
+    Sports_Understanding: { shots: 8, prompt_table: "Table 27" }
+    SayCan: { n_eval: 120, shots: 6, prompt_table: "Table 28" }
+  symbolic:
+    Last_Letter_Concat: { in_domain_words: 2, ood_words: [3, 4], shots: 4, prompt_table: "Table 22" }
+    Coin_Flip: { in_domain_flips: 2, ood_flips: [3, 4], shots: 8, prompt_table: "Table 23" }
+
+hardware:
+  LaMDA_137B: "TPU v3 (8x8, 64 chips / 128 cores)"
+  PaLM_540B: "TPU v4 (4x4x12, 192 chips / 384 cores)"
+  GPT3_Codex: "OpenAI Public API"
+  finetuning: false

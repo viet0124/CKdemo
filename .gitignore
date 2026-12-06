@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets & API keys
+.env
+*.key
+
+# Large raw datasets & model weights (chỉ commit metadata/hướng dẫn tải)
+data/raw/
+*.bin
+*.pt
+*.safetensors
+*.gguf
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

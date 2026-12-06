@@ -1,0 +1,154 @@
+{
+  "paper": "Wei et al. (2022), Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (NeurIPS 2022)",
+  "reference_model": "PaLM 540B",
+  "benchmarks": {
+    "GSM8K": {
+      "category": "Arithmetic",
+      "table_ref": "Table 1 & 2",
+      "n_eval": 1319,
+      "standard": 17.9,
+      "cot": 56.9,
+      "cot_ext_calc": 58.6,
+      "gpt3_175b_standard": 15.6,
+      "gpt3_175b_cot": 46.9,
+      "lamda_137b_standard": 6.5,
+      "lamda_137b_cot": 14.3
+    },
+    "SVAMP": {
+      "category": "Arithmetic",
+      "table_ref": "Table 1 & 2",
+      "n_eval": 1000,
+      "standard": 69.4,
+      "cot": 79.0,
+      "cot_ext_calc": 79.8,
+      "gpt3_175b_standard": 65.7,
+      "gpt3_175b_cot": 68.9,
+      "lamda_137b_standard": 29.5,
+      "lamda_137b_cot": 37.5
+    },
+    "ASDiv": {
+      "category": "Arithmetic",
+      "table_ref": "Table 1 & 2",
+      "n_eval": 2096,
+      "standard": 72.1,
+      "cot": 73.9,
+      "cot_ext_calc": 72.6,
+      "gpt3_175b_standard": 70.3,
+      "gpt3_175b_cot": 71.3,
+      "lamda_137b_standard": 40.1,
+      "lamda_137b_cot": 46.6
+    },
+    "AQuA": {
+      "category": "Arithmetic",
+      "table_ref": "Table 1 & 2",
+      "n_eval": 254,
+      "standard": 25.2,
+      "cot": 35.8,
+      "cot_ext_calc": 35.8,
+      "gpt3_175b_standard": 24.8,
+      "gpt3_175b_cot": 35.8,
+      "lamda_137b_standard": 25.5,
+      "lamda_137b_cot": 20.6
+    },
+    "MAWPS_MultiArith": {
+      "category": "Arithmetic",
+      "table_ref": "Table 3",
+      "n_eval": 600,
+      "standard": 42.2,
+      "cot": 94.7,
+      "gpt3_175b_standard": 33.8,
+      "gpt3_175b_cot": 91.7,
+      "lamda_137b_standard": 7.6,
+      "lamda_137b_cot": 44.9
+    },
+    "CSQA": {
+      "category": "Commonsense",
+      "table_ref": "Table 4",
+      "standard": 78.1,
+      "cot": 79.9,
+      "gpt3_175b_standard": 79.5,
+      "gpt3_175b_cot": 73.5,
+      "lamda_137b_standard": 53.6,
+      "lamda_137b_cot": 57.9
+    },
+    "StrategyQA": {
+      "category": "Commonsense",
+      "table_ref": "Table 4",
+      "standard": 68.6,
+      "cot": 77.8,
+      "gpt3_175b_standard": 65.9,
+      "gpt3_175b_cot": 65.4,
+      "lamda_137b_standard": 62.4,
+      "lamda_137b_cot": 65.4
+    },
+    "Date_Understanding": {
+      "category": "Commonsense",
+      "table_ref": "Table 4",
+      "standard": 49.0,
+      "cot": 65.3,
+      "gpt3_175b_standard": 43.8,
+      "gpt3_175b_cot": 52.1,
+      "lamda_137b_standard": 21.5,
+      "lamda_137b_cot": 26.8
+    },
+    "Sports_Understanding": {
+      "category": "Commonsense",
+      "table_ref": "Table 4",
+      "standard": 80.5,
+      "cot": 95.4,
+      "gpt3_175b_standard": 69.6,
+      "gpt3_175b_cot": 82.4,
+      "lamda_137b_standard": 59.5,
+      "lamda_137b_cot": 85.8
+    },
+    "Last_Letter_2_ID": {
+      "category": "Symbolic (In-domain)",
+      "table_ref": "Table 5",
+      "standard": 7.6,
+      "cot": 99.4,
+      "lamda_137b_standard": 5.8,
+      "lamda_137b_cot": 77.5
+    },
+    "Last_Letter_4_OOD": {
+      "category": "Symbolic (OOD)",
+      "table_ref": "Table 5",
+      "standard": 0.0,
+      "cot": 63.0,
+      "lamda_137b_standard": 0.0,
+      "lamda_137b_cot": 13.5
+    },
+    "Coin_Flip_2_ID": {
+      "category": "Symbolic (In-domain)",
+      "table_ref": "Table 5",
+      "standard": 98.1,
+      "cot": 100.0,
+      "lamda_137b_standard": 49.0,
+      "lamda_137b_cot": 99.6
+    },
+    "Coin_Flip_4_OOD": {
+      "category": "Symbolic (OOD)",
+      "table_ref": "Table 5",
+      "standard": 54.8,
+      "cot": 90.2,
+      "lamda_137b_standard": 49.1,
+      "lamda_137b_cot": 74.5
+    }
+  },
+  "ablations_gsm8k_lamda137b": {
+    "table_ref": "Table 6",
+    "standard": 6.5,
+    "cot": 14.3,
+    "equation_only": 5.4,
+    "variable_compute": 6.4,
+    "cot_after_answer": 6.1,
+    "annotator_B": 15.5,
+    "annotator_C": 17.6
+  },
+  "error_analysis_gsm8k_lamda137b": {
+    "source": "Appendix D.2 (50 incorrect samples)",
+    "calculator_error_only_pct": 8.0,
+    "symbol_mapping_error_pct": 16.0,
+    "one_step_missing_pct": 22.0,
+    "semantic_or_incoherent_pct": 54.0
+  }
+}
