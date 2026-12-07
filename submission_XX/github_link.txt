@@ -1,6 +1,0 @@
-https://github.com/<username-hoac-org>/<ten-repo-cot-reproduction>
-
-# Lưu ý trước khi nộp:
-# 1. Thay URL phía trên bằng link GitHub thật của nhóm (xóa các dòng ghi chú này nếu cần).
-# 2. Share quyền truy cập repo cho giảng viên qua email: ninhkhanhduy@gmail.com TRƯỚC thời điểm submit (20h ngày 13/12).
-# 3. Đổi tên thư mục `submission_XX` thành đúng 2 chữ số STT nhóm (ví dụ: `09`).

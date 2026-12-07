@@ -1,0 +1,15 @@
+seed: 42
+methods: [standard, cot]
+quantization: nf4
+double_quant: true
+dtype: float16
+batch_size: 4  # Upper bound for pilot probes, not a measured setting.
+pilot_batch_caps: {0.5B: 4, 1.5B: 4, 3B: 4, 7B: 2, 14B: 2}
+budget_reserve: 0.25
+pilot_per_cell: 7
+model_revisions:
+  0.5B: 060db6499f32faf8b98477b0a26969ef7d8b9987
+  1.5B: 8faed761d45a263340a0528343f099c05c9a4323
+  3B: 3aab1f1954e9cc14eb9509a215f9e5ca08227a9b
+  7B: d149729398750b98c0af14eb82c78cfe92750796
+  14B: 97e1e76335b7017d8f67c08a19d103c0504298c9
