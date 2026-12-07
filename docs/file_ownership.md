@@ -4,19 +4,19 @@ Mỗi đường dẫn tính từ gốc repository và nằm trong đúng một g
 
 | Đường dẫn trong repo | Gói | Phụ trách | Nhánh phát triển | Reviewer đề xuất |
 |---|---|---|---|---|
-| `.gitignore` | 00 | Điều phối (hợp đồng chung) | `main` | Đại diện ba module |
-| `analysis/__init__.py` | 00 | Điều phối (hợp đồng chung) | `main` | Đại diện ba module |
-| `configs/base.yaml` | 00 | Điều phối (hợp đồng chung) | `main` | Đại diện ba module |
-| `docs/file_ownership.md` | 00 | Điều phối (hợp đồng chung) | `main` | Đại diện ba module |
-| `docs/git_workflow.md` | 00 | Điều phối (hợp đồng chung) | `main` | Đại diện ba module |
-| `docs/work_division_3_members.md` | 00 | Điều phối (hợp đồng chung) | `main` | Đại diện ba module |
-| `requirements.txt` | 00 | Điều phối (hợp đồng chung) | `main` | Đại diện ba module |
-| `src/__init__.py` | 00 | Điều phối (hợp đồng chung) | `main` | Đại diện ba module |
-| `src/core/__init__.py` | 00 | Điều phối (hợp đồng chung) | `main` | Đại diện ba module |
-| `src/core/config.py` | 00 | Điều phối (hợp đồng chung) | `main` | Đại diện ba module |
-| `src/core/interfaces.py` | 00 | Điều phối (hợp đồng chung) | `main` | Đại diện ba module |
-| `tests/__init__.py` | 00 | Điều phối (hợp đồng chung) | `main` | Đại diện ba module |
-| `tests/test_base.py` | 00 | Điều phối (hợp đồng chung) | `main` | Đại diện ba module |
+| `.gitignore` | 00 | Điều phối (hợp đồng chung) | `dev` | Đại diện ba module |
+| `analysis/__init__.py` | 00 | Điều phối (hợp đồng chung) | `dev` | Đại diện ba module |
+| `configs/base.yaml` | 00 | Điều phối (hợp đồng chung) | `dev` | Đại diện ba module |
+| `docs/file_ownership.md` | 00 | Điều phối (hợp đồng chung) | `dev` | Đại diện ba module |
+| `docs/git_workflow.md` | 00 | Điều phối (hợp đồng chung) | `dev` | Đại diện ba module |
+| `docs/work_division_3_members.md` | 00 | Điều phối (hợp đồng chung) | `dev` | Đại diện ba module |
+| `requirements.txt` | 00 | Điều phối (hợp đồng chung) | `dev` | Đại diện ba module |
+| `src/__init__.py` | 00 | Điều phối (hợp đồng chung) | `dev` | Đại diện ba module |
+| `src/core/__init__.py` | 00 | Điều phối (hợp đồng chung) | `dev` | Đại diện ba module |
+| `src/core/config.py` | 00 | Điều phối (hợp đồng chung) | `dev` | Đại diện ba module |
+| `src/core/interfaces.py` | 00 | Điều phối (hợp đồng chung) | `dev` | Đại diện ba module |
+| `tests/__init__.py` | 00 | Điều phối (hợp đồng chung) | `dev` | Đại diện ba module |
+| `tests/test_base.py` | 00 | Điều phối (hợp đồng chung) | `dev` | Đại diện ba module |
 | `configs/arithmetic.yaml` | 01 | TV1 | `feature/arithmetic` | TV2 hoặc điều phối |
 | `notebooks/01_arithmetic.ipynb` | 01 | TV1 | `feature/arithmetic` | TV2 hoặc điều phối |
 | `prompts/gsm8k.json` | 01 | TV1 | `feature/arithmetic` | TV2 hoặc điều phối |
@@ -67,4 +67,4 @@ Mỗi đường dẫn tính từ gốc repository và nằm trong đúng một g
 | `tests/test_integration.py` | 04 | Điều phối (tích hợp) | `feature/integration` | Ba thành viên theo phần bị tác động |
 | `tests/test_merge.py` | 04 | Điều phối (tích hợp) | `feature/integration` | Ba thành viên theo phần bị tác động |
 
-Gói 05 chứa toàn bộ các file trên. Điều phối có thể là một trong ba thành viên. Khi có thay đổi về phạm vi, cập nhật bảng này qua PR và ghi ngày thay đổi trong mô tả PR.
+Gói 05 chứa toàn bộ các file trên. Mọi PR feature hướng vào `dev`; chỉ PR phát hành cuối cùng hướng từ `dev` vào `main`. Khi chạy GPU, xuất source từ commit `dev` đã tích hợp và kiểm thử, không dùng gói 05 cũ nếu code đã thay đổi. Điều phối có thể là một trong ba thành viên. Khi có thay đổi về phạm vi, cập nhật bảng này qua PR và ghi ngày thay đổi trong mô tả PR.

@@ -17,9 +17,9 @@ Mỗi người lưu lệnh đã chạy, một ví dụ đã kiểm tra, hành vi
 
 ## Trong 72 giờ
 
-Ngày 1 dành cho ba nhánh chạy độc lập, thống nhất điều kiện chấm, smoke 14B và đo pilot. Ngày 2 ưu tiên P0, sau đó P1 rồi P2 theo ngân sách. Ngày 3 chốt checkpoint và phân tích theo số mẫu thực tế, cùng review bảng, log, hình và kết luận. Mốc thời gian phụ thuộc tốc độ đo được ở pilot.
+Ngày 1 dành cho kiểm thử CPU trên ba nhánh, thống nhất điều kiện chấm, merge vào dev và kiểm thử tích hợp; sau đó smoke 14B và đo pilot trên cùng source tích hợp. Ngày 2 ưu tiên P0, sau đó P1 rồi P2 theo ngân sách. Ngày 3 chốt checkpoint và phân tích theo số mẫu thực tế, cùng review bảng, log, hình và kết luận. Mốc thời gian phụ thuộc tốc độ đo được ở pilot.
 
 
 ## Phát triển trên nhánh và chạy thật
 
-Cả ba PR cá nhân vào main; người tích hợp đưa PR feature/integration vào main sau khi các module đã được review. Ở phương án A, người vận hành dùng notebook 04 và chia bảng/log cho từng thành viên phân tích. Ở phương án B, mỗi thành viên dùng cùng một bản source tích hợp, chỉ chạy notebook của phần mình và gửi gói kết quả; người điều phối kiểm tra manifest rồi tổng hợp bằng CPU. Phân công viết IMRaD và demo theo đúng benchmark phụ trách. Chuẩn bị báo cáo chung trước cửa sổ nộp 20:00 ngày 13/12 (theo đề xuất của nhóm).
+Cả ba PR cá nhân vào `dev`; người tích hợp đưa PR `feature/integration` vào `dev` sau khi các module đã được review. Nhóm ưu tiên phương án B: mỗi thành viên dùng cùng một bản source tích hợp, chạy PILOT rồi FULL bằng notebook của phần mình, gửi gói results; người điều phối kiểm tra manifest rồi tổng hợp bằng CPU. Sau đó người điều phối kiểm chứng notebook 04 bằng SMOKE_TEST, và chạy FULL riêng nếu còn đủ quota; lưu kết quả lượt tổng ở thư mục riêng để đối chiếu, không gộp trùng các cấu hình với kết quả B. Chỉ merge `dev` vào `main` sau khi kiểm thử và chốt kết quả. Nếu thiếu quota, ghi rõ số mẫu hoàn thành, không suy diễn phần chưa chạy. Phân công viết IMRaD và demo theo đúng benchmark phụ trách. Chuẩn bị báo cáo chung trước cửa sổ nộp 20:00 ngày 13/12 (theo đề xuất của nhóm).
