@@ -1,0 +1,5 @@
+model,bench,n,cot_acc,cot_ext_calc_acc,gain_calc_pp,note
+0.5B,gsm8k,300,2.7,3.3,0.6,MOCK_DATA
+3B,gsm8k,300,24.3,27.0,2.7,MOCK_DATA
+7B,gsm8k,300,41.0,44.7,3.7,MOCK_DATA
+14B,gsm8k,180,54.4,57.2,2.8,MOCK_DATA
