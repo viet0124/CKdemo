@@ -1,0 +1,10 @@
+benchmarks:
+  commonsenseqa:
+    dataset: tau/commonsense_qa
+    revision: 94630fe30dad47192a8546eb75f094926d47e155
+    subset: default
+    split: validation
+    n: 200
+    shots: 7
+    max_new_tokens: {standard: 128, cot: 128}
+    priorities: {0.5B: P0, 3B: P0, 14B: P0}
