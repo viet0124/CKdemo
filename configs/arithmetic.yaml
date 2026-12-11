@@ -1,0 +1,10 @@
+benchmarks:
+  gsm8k:
+    dataset: openai/gsm8k
+    revision: 740312add88f781978c0658806c59bc2815b9866
+    subset: main
+    split: test
+    n: 300
+    shots: 8
+    max_new_tokens: {standard: 256, cot: 256}
+    priorities: {0.5B: P0, 3B: P0, 14B: P0, 1.5B: P1, 7B: P1}
