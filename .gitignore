@@ -12,3 +12,4 @@ outputs/
 checkpoints/
 artifacts/
 .DS_Store
+local/
