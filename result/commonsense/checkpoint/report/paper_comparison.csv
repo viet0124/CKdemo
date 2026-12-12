@@ -1,0 +1,4 @@
+model,bench,length,planned,complete,standard_pct,cot_pct,seconds,pairs,cot_only,standard_only,gain_pp,lo,hi,mcnemar_p,paper_model,paper_source,paper_standard,paper_cot,paper_gain_pp,difference_gain_pp
+0.5B,commonsenseqa,0,200,True,45.5,46.0,244.11375416399994,200,32,31,0.5,-7.5,8.0,1,PaLM 540B,Table 4,78.1,79.9,1.8000000000000114,-1.3000000000000114
+3B,commonsenseqa,0,200,True,76.5,73.5,400.79071776200135,200,14,20,-3.0,-9.0,2.5,0.39152830513194203,PaLM 540B,Table 4,78.1,79.9,1.8000000000000114,-4.800000000000011
+14B,commonsenseqa,0,200,True,83.5,78.5,2488.527949081,200,9,19,-5.0,-10.0,0.0,0.08715855330228806,PaLM 540B,Table 4,78.1,79.9,1.8000000000000114,-6.800000000000011
