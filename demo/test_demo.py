@@ -20,8 +20,9 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from demo.build_data import build_demo_files, inspect_report_dir, pair_prediction_records
-from demo.charts import plot_scaling_chart
+from demo.charts import build_interactive_scaling_chart, compute_label_offset, plot_scaling_chart
 from demo.data_loader import check_ready_for_submission, load_demo_bundle
+from demo.live_runner import build_live_prompts, extract_live_answer
 
 
 class DemoUnitTests(unittest.TestCase):
@@ -121,11 +122,58 @@ class DemoUnitTests(unittest.TestCase):
             self.assertIn("accuracy_completion.csv", report_text)
 
     def test_charts_render_for_gsm8k_and_csqa(self):
+        # Dynamic label placement: higher value above (+10), lower value below (-16)
+        self.assertEqual(compute_label_offset(83.5, 78.5), 10)
+        self.assertEqual(compute_label_offset(78.5, 83.5), -16)
+        self.assertEqual(compute_label_offset(46.0, 45.5), 10)
+        self.assertEqual(compute_label_offset(45.5, 46.0), -16)
+
         bundle = load_demo_bundle(report_dir="nonexistent", demo_data_dir="nonexistent", allow_mock_fallback=True)
         for bench in ("gsm8k", "commonsenseqa"):
             fig = plot_scaling_chart(bundle.accuracy_df, bench, show_palm_ref=True, is_mock=True)
             self.assertIsNotNone(fig)
             self.assertEqual(fig.axes[0].get_xscale(), "log")
+            # Verify Altair interactive chart builds cleanly when altair is installed
+            try:
+                import altair  # noqa: F401
+                alt_chart = build_interactive_scaling_chart(bundle.accuracy_df, bench, show_palm_ref=True, is_mock=True)
+                self.assertIsNotNone(alt_chart)
+                spec = alt_chart.to_dict()
+                self.assertIn("layer", spec)
+            except ImportError:
+                pass
+
+    def test_empty_zero_byte_csv_does_not_crash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r_dir = Path(tmp) / "report"
+            r_dir.mkdir()
+            (r_dir / "accuracy_completion.csv").write_text(
+                "model,bench,method,n,planned,complete,accuracy\n0.5B,commonsenseqa,cot,200,200,True,46.0\n",
+                encoding="utf-8",
+            )
+            (r_dir / "symbolic_ood_drop.csv").write_text("", encoding="utf-8")
+            bundle = load_demo_bundle(report_dir=r_dir, demo_data_dir=Path(tmp) / "data", allow_mock_fallback=True)
+            self.assertFalse(bundle.is_mock)
+            self.assertTrue(bundle.ood_df.empty)
+            self.assertEqual(len(bundle.empty_files), 1)
+            inspected = inspect_report_dir(r_dir)
+            self.assertIn("EMPTY 0 bytes", inspected)
+
+    def test_live_runner_prompts_and_extractors(self):
+        p_gsm = build_live_prompts("gsm8k", "How many apples?")
+        self.assertIn("Q: How many apples?\nA:", p_gsm["standard"])
+        self.assertIn("Q: How many apples?\nA:", p_gsm["cot"])
+        self.assertNotEqual(p_gsm["standard"], p_gsm["cot"])
+        self.assertEqual(extract_live_answer("gsm8k", "3 + 6 = 9. The answer is 9."), "9")
+        self.assertEqual(
+            extract_live_answer("commonsenseqa", "So the answer is (d).", options={"A": "a", "B": "b", "C": "c", "D": "d", "E": "e"}),
+            "D",
+        )
+        self.assertEqual(extract_live_answer("coin_flip", "So the answer is no."), "no")
+        self.assertEqual(
+            extract_live_answer("last_letter", "So the answer is ya.", question='Take the last letters of "Lady Gaga".'),
+            "ya",
+        )
 
 
 if __name__ == "__main__":

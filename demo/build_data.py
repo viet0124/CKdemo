@@ -1,17 +1,18 @@
 """Inspect real report CSVs/logs and package lightweight demo/data/samples.jsonl & pinned.json.
 
 Usage:
-  # 1) Inspect real schema (columns + first 3 rows) right after copying team_report/:
-  python demo/build_data.py --inspect --report-dir team_report/report
+  # 1) Inspect real schema (handles 0-byte CSVs safely):
+  python demo/build_data.py --inspect --report-dir local/result/report
 
-  # 2) Build demo/data/samples.jsonl + demo/data/pinned.json from raw prediction JSONLs:
-  python demo/build_data.py --predictions-dir team_report/predictions --out-dir demo/data
+  # 2) Build demo/data/samples.jsonl + demo/data/pinned.json from predictions.jsonl (file or dir):
+  python demo/build_data.py --predictions local/result/report/predictions.jsonl --out-dir demo/data
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -20,15 +21,23 @@ import pandas as pd
 
 
 def inspect_report_dir(report_dir: Path) -> str:
-    """Print columns and first 3 rows for every CSV in report_dir."""
+    """Print columns and first 3 rows for every CSV in report_dir (safe for 0-byte CSVs)."""
     lines: list[str] = [f"=== Inspecting {report_dir} ==="]
     csv_files = sorted(report_dir.rglob("*.csv")) if report_dir.exists() else []
     if not csv_files:
         lines.append(f"No CSV files found under {report_dir}")
         return "\n".join(lines)
     for csv_path in csv_files:
-        df = pd.read_csv(csv_path)
-        lines.append(f"\n--- {csv_path.relative_to(report_dir)} (rows={len(df)}) ---")
+        rel = csv_path.relative_to(report_dir)
+        if csv_path.stat().st_size == 0:
+            lines.append(f"\n--- {rel} (EMPTY 0 bytes) ---")
+            continue
+        try:
+            df = pd.read_csv(csv_path)
+        except pd.errors.EmptyDataError:
+            lines.append(f"\n--- {rel} (EMPTY) ---")
+            continue
+        lines.append(f"\n--- {rel} (rows={len(df)}) ---")
         lines.append(f"columns: {list(df.columns)}")
         lines.append(df.head(3).to_string(index=False))
     return "\n".join(lines)
@@ -36,17 +45,39 @@ def inspect_report_dir(report_dir: Path) -> str:
 
 def _normalize_model_label(model_name: str) -> str:
     """Normalize 'Qwen2.5-3B' or 'Qwen/Qwen2.5-14B' -> '3B' / '14B' when possible."""
-    import re
     m = re.search(r"(\d+(?:\.\d+)?B)\b", model_name, flags=re.IGNORECASE)
     return m.group(1).upper() if m else model_name
 
 
-def pair_prediction_records(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _load_manual_error_categories(error_review_csv: Path | None) -> dict[tuple[str, str, str], str]:
+    """Load manually annotated error categories from error_review.csv if present."""
+    if not error_review_csv or not error_review_csv.is_file() or error_review_csv.stat().st_size == 0:
+        return {}
+    try:
+        df = pd.read_csv(error_review_csv)
+    except pd.errors.EmptyDataError:
+        return {}
+    mapping: dict[tuple[str, str, str], str] = {}
+    if not {"bench", "model", "id", "manual_category"}.issubset(df.columns):
+        return mapping
+    for _, row in df.iterrows():
+        cat = str(row.get("manual_category", "")).strip()
+        if cat and cat.lower() != "nan":
+            key = (str(row["bench"]).lower(), _normalize_model_label(str(row["model"])), str(row["id"]))
+            mapping[key] = cat
+    return mapping
+
+
+def pair_prediction_records(
+    records: list[dict[str, Any]],
+    manual_categories: dict[tuple[str, str, str], str] | None = None,
+) -> list[dict[str, Any]]:
     """Pair per-method (standard, cot) prediction logs into side-by-side sample dicts.
 
-    Supports both internal runner schema (`bench`/`method`/`raw`) and minimal team schema
+    Supports both internal runner schema (`bench`/`method`/`raw`/`answer`) and minimal team schema
     (`dataset`/`mode`/`output`/`id`/`prompt`).
     """
+    manual_categories = manual_categories or {}
     grouped: dict[tuple[str, str, str], dict[str, dict[str, Any]]] = defaultdict(dict)
     for rec in records:
         bench = str(rec.get("bench") or rec.get("benchmark") or rec.get("dataset") or "unknown").lower()
@@ -61,6 +92,7 @@ def pair_prediction_records(records: list[dict[str, Any]]) -> list[dict[str, Any
         std = pair.get("standard", {})
         cot = pair.get("cot", {})
         base = cot or std
+        err_type = manual_categories.get((bench, model, sample_id)) or str(base.get("error_type", ""))
         paired.append(
             {
                 "sample_id": sample_id,
@@ -80,23 +112,37 @@ def pair_prediction_records(records: list[dict[str, Any]]) -> list[dict[str, Any
                 "cot_correct": bool(cot.get("correct", cot.get("cot_correct", False))),
                 "cot_status": str(cot.get("status", cot.get("cot_status", ""))),
                 "cot_truncated": bool(cot.get("truncated", cot.get("cot_truncated", False))),
-                "error_type": str(base.get("error_type", "")),
+                "error_type": err_type,
             }
         )
     return paired
 
 
-def build_demo_files(predictions_dir: Path, out_dir: Path, max_per_group: int = 120) -> tuple[Path, Path]:
-    """Read raw JSONL predictions and export compact demo/data/samples.jsonl & pinned.json."""
+def build_demo_files(
+    predictions_source: Path,
+    out_dir: Path,
+    max_per_group: int = 0,
+    error_review_csv: Path | None = None,
+) -> tuple[Path, Path]:
+    """Read raw JSONL predictions (single file or dir) and export demo/data/samples.jsonl & pinned.json.
+
+    Setting `max_per_group=0` (default) keeps ALL paired samples so instructors can inspect any sample.
+    """
+    jsonl_files = [predictions_source] if predictions_source.is_file() else sorted(predictions_source.rglob("*.jsonl"))
     raw_records: list[dict[str, Any]] = []
-    for p in sorted(predictions_dir.rglob("*.jsonl")):
+    for p in jsonl_files:
         for line in p.read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if line:
                 raw_records.append(json.loads(line))
 
-    paired = pair_prediction_records(raw_records)
-    # Keep up to max_per_group samples per (bench, model), prioritizing disagreements first
+    if error_review_csv is None and predictions_source.is_file():
+        candidate = predictions_source.parent / "error_review.csv"
+        if candidate.is_file():
+            error_review_csv = candidate
+    manual_cats = _load_manual_error_categories(error_review_csv)
+    paired = pair_prediction_records(raw_records, manual_categories=manual_cats)
+
     buckets: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     for row in paired:
         buckets[(row["bench"], row["model"])].append(row)
@@ -112,7 +158,7 @@ def build_demo_files(predictions_dir: Path, out_dir: Path, max_per_group: int = 
                 r["sample_id"],
             )
         )
-        selected.extend(rows[:max_per_group])
+        selected.extend(rows if max_per_group <= 0 else rows[:max_per_group])
 
     out_dir.mkdir(parents=True, exist_ok=True)
     samples_path = out_dir / "samples.jsonl"
@@ -125,7 +171,7 @@ def build_demo_files(predictions_dir: Path, out_dir: Path, max_per_group: int = 
     if not pinned_path.exists():
         pinned_stub = {
             "is_mock": False,
-            "manual_error_annotation_n": 0,
+            "manual_error_annotation_n": len(manual_cats),
             "tab2_pinned": [],
             "tab3_pinned": [],
         }
@@ -137,18 +183,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Inspect real report CSVs or build lightweight demo data.")
     parser.add_argument("--inspect", action="store_true", help="Print columns and head(3) of CSVs in --report-dir.")
     parser.add_argument("--report-dir", type=Path, default=Path("team_report/report"))
-    parser.add_argument("--predictions-dir", type=Path, default=Path("team_report/predictions"))
+    parser.add_argument("--predictions", type=Path, default=Path("team_report/report/predictions.jsonl"))
     parser.add_argument("--out-dir", type=Path, default=Path("demo/data"))
-    parser.add_argument("--max-per-group", type=int, default=120)
+    parser.add_argument("--max-per-group", type=int, default=0, help="0 = keep all paired samples.")
     args = parser.parse_args()
 
     if args.inspect:
         print(inspect_report_dir(args.report_dir))
         return
 
-    if not args.predictions_dir.exists():
-        raise SystemExit(f"Predictions directory not found: {args.predictions_dir}")
-    samples_path, pinned_path = build_demo_files(args.predictions_dir, args.out_dir, args.max_per_group)
+    if not args.predictions.exists():
+        raise SystemExit(f"Predictions path not found: {args.predictions}")
+    samples_path, pinned_path = build_demo_files(args.predictions, args.out_dir, args.max_per_group)
     print(f"Built:\n- {samples_path}\n- {pinned_path}")
 
 
