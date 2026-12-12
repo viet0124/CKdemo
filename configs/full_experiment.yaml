@@ -1,0 +1,3 @@
+include: [arithmetic.yaml, commonsense.yaml, symbolic.yaml]
+expected_cells: 28
+expected_generations: 6000

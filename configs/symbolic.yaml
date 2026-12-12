@@ -1,0 +1,17 @@
+benchmarks:
+  last_letter:
+    dataset: ck-httm/last_letter
+    revision: generator-v1
+    split: generated
+    n: 150
+    shots: 4
+    max_new_tokens: {standard: 128, cot: 128}
+    priorities: {0.5B: P2, 3B: P2, 14B: P2}
+  coin_flip:
+    dataset: ck-httm/coin_flip
+    revision: generator-v1
+    split: generated
+    n: 150
+    shots: 8
+    max_new_tokens: {standard: 160, cot: 160}
+    priorities: {0.5B: P0, 3B: P0, 14B: P0}
