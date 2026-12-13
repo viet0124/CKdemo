@@ -1,159 +1,150 @@
-# Luồng làm việc với Git & GitHub (Nhóm 3 thành viên)
+# GitHub · main, dev và bốn nhánh feature
 
-> **Tại sao cần tuân thủ luồng này?**  
-> Giảng viên chấm điểm một phần dựa trên **lịch sử commit trên GitHub** để đánh giá tiến trình và đóng góp thực sự của từng thành viên. Làm đúng luồng giúp: (1) không bị mất code hay đè file của nhau, (2) lịch sử commit thể hiện rõ công việc của cả **TV1, TV2, TV3**.
+Repo chung: https://github.com/viet0124/CKdemo. Dùng tài khoản GitHub của chính người thực hiện; một thành viên khác review PR. Các lệnh dưới đây dùng Windows CMD. ZIP được lưu ở Downloads; nếu tên file khác, thay bằng tên thực tế.
 
----
+## 1. Trạng thái hiện tại và quy ước
 
-## 1. Thiết lập ban đầu (Làm 1 lần duy nhất)
+- `main`: phiên bản cũ, giữ nguyên đến khi chốt dự án.
+- `backup/old-structure`: sao lưu source cũ, không chỉnh sửa.
+- `dev`: Base mới, 2 unit test đã PASS; nhánh tích hợp chung.
+- `feature/arithmetic`, `feature/commonsense`, `feature/symbolic`: đã tạo từ Base, thành viên clone nhánh có sẵn; không tạo lại từ main.
+- `feature/integration`: tạo sau khi ba PR thành viên đã merge vào dev.
 
-1. **Nhóm trưởng** tạo repo mới trên GitHub (Private hoặc Public theo yêu cầu môn), đẩy bộ khung `CKdemo/` lên nhánh `main`:
-   ```bash
-   git init
-   git branch -M main
-   git add .
-   git commit -m "chore: initialize CoT reproduction project skeleton"
-   git remote add origin https://github.com/<username>/<repo-name>.git
-   git push -u origin main
-   ```
-2. Vào **Settings → Collaborators** trên GitHub để mời:
-   - 2 thành viên còn lại trong nhóm.
-   - Giảng viên qua email **`ninhkhanhduy@gmail.com`** (**bắt buộc trước thời điểm nộp bài 20h ngày 13/12**).
-3. Mỗi thành viên kiểm tra tên & email Git trên máy cá nhân khớp với tài khoản GitHub (để GitHub hiển thị đúng tác giả commit):
-   ```bash
-   git config user.name "Ho Ten Cua Ban"
-   git config user.email "email-github-cua-ban@example.com"
-   ```
+Không chạy lại lệnh xóa Base, không đưa gói 05 lên thay cho phần việc của từng người. Người điều phối cấp quyền collaborator nếu cần. Chỉ commit những thay đổi thực tế của mình, ghi rõ phần AI hỗ trợ.
 
----
+## 2. Mỗi thành viên nhận ZIP, clone nhánh và kiểm thử
 
-## 2. Quy ước đặt tên Branch
+| Người | Nhánh | ZIP | Unit test riêng | Nhóm file stage |
+|---|---|---|---|---|
+| TV1 | feature/arithmetic | 01_member_arithmetic.zip | tests.test_arithmetic tests.test_calculator tests.test_model_loader | src/arithmetic, src/core/model_loader.py, src/core/inference.py, prompts/gsm8k.json, configs/arithmetic.yaml, notebooks/01_arithmetic.ipynb, ba test TV1 |
+| TV2 | feature/commonsense | 02_member_commonsense.zip | tests.test_commonsense tests.test_prompt_builder | src/commonsense, src/core/dataset_loader.py, src/core/prompt_builder.py, prompts/commonsenseqa.json, configs/commonsense.yaml, notebooks/02_commonsense.ipynb, hai test TV2 |
+| TV3 | feature/symbolic | 03_member_symbolic.zip | tests.test_symbolic tests.test_checkpoint | src/symbolic, src/core/evaluator.py, src/core/checkpoint.py, src/core/logger.py, analysis/statistics.py, analysis/visualization.py, hai prompt Symbolic, configs/symbolic.yaml, notebooks/03_symbolic.ipynb, hai test TV3 |
 
-Cấu trúc chuẩn:
-```text
-<type>/<member>-<mo-ta-ngan-kebab-case>
+Nếu đã clone repo, không cần clone lại: kiểm tra `git status` sạch, `git fetch origin`, rồi `git switch` sang feature có sẵn và `git pull --ff-only`. Nếu clone mới, chạy đúng khối lệnh tương ứng sau. Đảm bảo file ZIP riêng đã nằm trong Downloads.
+
+### TV1 – Arithmetic
+
+```bat
+cd /d "%USERPROFILE%\Downloads"
+git clone -b feature/arithmetic https://github.com/viet0124/CKdemo.git CKdemo-arithmetic
+cd CKdemo-arithmetic
+git merge origin/dev
+python -m zipfile -e "%USERPROFILE%\Downloads\01_member_arithmetic.zip" .
+python -m unittest tests.test_base tests.test_arithmetic tests.test_calculator tests.test_model_loader -v
+code .
 ```
 
-- **`<type>`:**
-  - `feat`: viết code/module/notebook mới
-  - `exp`: chạy thực nghiệm, thêm kết quả/biểu đồ vào `results/`
-  - `fix`: sửa lỗi code, parser, bug notebook
-  - `docs`: cập nhật `README.md`, dàn khung IMRaD, nhật ký thực nghiệm
-  - `test`: bổ sung unit test
-- **`<member>`:** `tv1`, `tv2`, `tv3` (hoặc tên không dấu viết thường)
-- **Ví dụ chuẩn:**
-  - `feat/tv1-gsm8k-pipeline`
-  - `exp/tv1-arithmetic-scaling`
-  - `feat/tv2-commonsense-loaders`
-  - `exp/tv2-ablation-and-robustness`
-  - `feat/tv3-symbolic-ood-eval`
-  - `exp/tv3-error-analysis-50`
-  - `docs/tv3-gap-analysis`
+### TV2 – Commonsense
 
-> **Quy tắc vàng:** **Không commit trực tiếp lên `main`**. Mọi thay đổi đều làm trên nhánh riêng rồi mở Pull Request (PR) vào `main`.
-
----
-
-## 3. Quy ước đặt tên Commit (Conventional Commits)
-
-Cấu trúc chuẩn:
-```text
-<type>(<scope>): <mô tả ngắn gọn, bắt đầu bằng động từ nguyên thể>
+```bat
+cd /d "%USERPROFILE%\Downloads"
+git clone -b feature/commonsense https://github.com/viet0124/CKdemo.git CKdemo-commonsense
+cd CKdemo-commonsense
+git merge origin/dev
+python -m zipfile -e "%USERPROFILE%\Downloads\02_member_commonsense.zip" .
+python -m unittest tests.test_base tests.test_commonsense tests.test_prompt_builder -v
+code .
 ```
 
-- **Các `<type>` hay dùng:** `feat`, `exp`, `fix`, `docs`, `refactor`, `test`, `chore`.
-- **Các `<scope>` gợi ý:** `tv1`, `tv2`, `tv3`, `prompts`, `evaluator`, `arithmetic`, `commonsense`, `ablation`, `symbolic`, `report`.
-- **Ví dụ tốt:**
-  - `feat(tv1): load 200-sample GSM8K subset with seed 42`
-  - `exp(tv1): log Qwen2.5-7B standard vs CoT results on GSM8K`
-  - `fix(evaluator): handle LaTeX boxed numbers in extract_answer`
-  - `exp(tv2): add equation-only and variable-compute ablation results`
-  - `docs(tv3): update gap analysis table with GSM8K error counts`
-- **Tránh:** `update`, `fix bug`, `final`, `asdf`, hoặc dồn toàn bộ bài làm vào 1 commit duy nhất sát giờ nộp.
+### TV3 – Symbolic
 
----
+```bat
+cd /d "%USERPROFILE%\Downloads"
+git clone -b feature/symbolic https://github.com/viet0124/CKdemo.git CKdemo-symbolic
+cd CKdemo-symbolic
+git merge origin/dev
+python -m zipfile -e "%USERPROFILE%\Downloads\03_member_symbolic.zip" .
+python -m unittest tests.test_base tests.test_symbolic tests.test_checkpoint -v
+code .
+```
 
-## 4. Luồng làm việc hàng ngày (6 bước)
+Nếu `git merge` có conflict, dừng để xử lý trước khi tiếp tục. Nếu thiếu thư viện CPU, có thể dùng môi trường ảo và cài:
 
-```bash
-# Bước 1: Luôn cập nhật nhánh main mới nhất trước khi tách nhánh
-git checkout main
-git pull origin main
+```bat
+python -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install "PyYAML>=6,<7" "numpy>=1.24,<3" "matplotlib>=3.7,<4"
+```
 
-# Bước 2: Tạo nhánh mới cho đầu việc của bạn
-git checkout -b feat/tv1-gsm8k-pipeline
+Chạy lại test tương ứng. Notebook riêng có chế độ CPU_CHECK để kiểm tra module; không cần tải model để phát triển. Nếu test thiếu module của người khác, ghi rõ phụ thuộc và kiểm thử lại trên bản tích hợp; không tuyên bố PASS khi chưa chạy. Không dùng FULL trên branch chỉ có một gói vì runner và các module chung chưa đủ.
 
-# Bước 3: Code / chạy notebook / cập nhật kết quả
-# ... làm việc trên file thuộc phần của mình ...
+Mỗi người đọc code, kiểm tra trường hợp biên, chỉnh sửa/hoàn thiện phần được giao, lưu kết quả test. Kiểm tra `git branch --show-current` và `git status --short` trước khi stage.
 
-# Bước 4: Chạy test kiểm tra trước khi commit
+Ví dụ stage và commit TV1:
+
+```bat
+git add src/arithmetic src/core/inference.py src/core/model_loader.py prompts/gsm8k.json configs/arithmetic.yaml notebooks/01_arithmetic.ipynb tests/test_arithmetic.py tests/test_calculator.py tests/test_model_loader.py
+git diff --cached --stat
+git diff --cached
+git commit -m "feat(arithmetic): implement and validate experiments"
+git push -u origin feature/arithmetic
+```
+
+TV2 và TV3 dùng đường dẫn trong bảng sở hữu, ví dụ:
+
+```bat
+rem TV2 - chỉ chạy trên feature/commonsense
+git add src/commonsense src/core/dataset_loader.py src/core/prompt_builder.py prompts/commonsenseqa.json configs/commonsense.yaml notebooks/02_commonsense.ipynb tests/test_commonsense.py tests/test_prompt_builder.py
+git diff --cached --stat
+git commit -m "feat(commonsense): implement and validate experiments"
+git push -u origin feature/commonsense
+```
+
+```bat
+rem TV3 - chỉ chạy trên feature/symbolic
+git add src/symbolic src/core/evaluator.py src/core/checkpoint.py src/core/logger.py analysis/statistics.py analysis/visualization.py prompts/coin_flip.json prompts/last_letter.json configs/symbolic.yaml notebooks/03_symbolic.ipynb tests/test_checkpoint.py tests/test_symbolic.py
+git diff --cached --stat
+git commit -m "feat(symbolic): implement and validate experiments"
+git push -u origin feature/symbolic
+```
+
+Các commit message là ví dụ, điều chỉnh theo thay đổi thật. Trên GitHub chọn Pull requests → New pull request, **base: dev**, compare: feature của mình. Ghi rõ thay đổi, test đã chạy, kết quả, AI hỗ trợ và việc còn chờ GPU. Nhờ người khác review. Dùng Create a merge commit nếu repo cho phép. Khi cần đồng bộ dev mới, trên feature đã sạch chạy `git fetch origin`, `git merge origin/dev`, xử lý conflict, kiểm thử và push.
+
+## 3. Tích hợp sau ba PR
+
+Người điều phối dùng clone C:\CKdemo-update đang có. Sau khi ba PR đã merge:
+
+```bat
+cd /d C:\CKdemo-update
+git switch dev
+git pull --ff-only origin dev
+git switch -c feature/integration
+python -m zipfile -e "%USERPROFILE%\Downloads\04_integration.zip" .
+python -m pip install "PyYAML>=6,<7" "numpy>=1.24,<3" "matplotlib>=3.7,<4"
 python -m unittest discover -s tests -v
-
-# Bước 5: Stage và commit theo từng mốc nhỏ rõ ràng
-git status
-git add src/ notebooks/01_tv1_arithmetic_reasoning.ipynb
-git commit -m "feat(tv1): add GSM8K subset loader and evaluation loop"
-
-# Bước 6: Push nhánh lên GitHub
-git push -u origin feat/tv1-gsm8k-pipeline
+git status --short
 ```
 
-Sau Bước 6, vào GitHub bấm **Compare & pull request** để tạo PR vào `main`.
+Gói 04 có README chính thức. Cập nhật README để PR vào dev, ưu tiên chạy notebook riêng trước; kiểm tra các hướng dẫn còn nhắc workflow main cũ. Không chép gói 05 cũ đè lên code thành viên. Nếu đã có feature/integration, switch sang nhánh đó và merge dev thay vì tạo lại. Sau khi test đạt:
 
----
-
-## 5. Quy chuẩn Tạo & Merge Pull Request (PR)
-
-### Tiêu đề PR
-Giống định dạng commit, ngắn gọn và có mã thành viên:
-- `[TV1] feat: implement GSM8K & SVAMP evaluation pipeline`
-- `[TV2] exp: run Commonsense & Ablation study on Qwen2.5-7B`
-- `[TV3] exp: add Symbolic OOD results & 50-sample error analysis`
-
-### Mẫu nội dung PR (Copy dán vào ô Description trên GitHub)
-```markdown
-## Mục tiêu
-- Mô tả ngắn PR này giải quyết việc gì (liên kết phần nào trong `docs/work_division_3_members.md`).
-
-## Thay đổi chính
-- [ ] File/module đã thêm hoặc sửa: `...`
-- [ ] Kết quả thực nghiệm (nếu có): Model `...`, Accuracy Std `...%` → CoT `...%`.
-
-## Kiểm tra trước khi merge
-- [ ] Đã chạy `python -m unittest discover -s tests -v` (PASS).
-- [ ] Không commit API key (`.env`), dữ liệu thô nặng (`data/raw/`) hoặc file rác.
-- [ ] Không sửa nhầm notebook của thành viên khác.
+```bat
+git add README.md configs/full_experiment.yaml src/core/archive.py src/experiment_runner.py notebooks/04_run_all_experiments.ipynb analysis/compare_with_paper.py analysis/report.py analysis/merge_results.py tests/test_integration.py tests/test_merge.py docs/
+git diff --cached --stat
+git commit -m "feat(integration): validate member experiments and result merging"
+git push -u origin feature/integration
 ```
 
-### Quy tắc Review & Merge
-- Ít nhất **1 thành viên khác** đọc lướt diff và bấm **Approve** trước khi merge.
-- Khi bấm Merge trên GitHub, chọn **Create a merge commit** (khuyên dùng) để giữ nguyên đầy đủ từng commit tiến trình của tác giả trong lịch sử repo.
-- Sau khi merge xong, xóa nhánh cũ trên GitHub và pull `main` về máy:
-  ```bash
-  git checkout main
-  git pull origin main
-  git branch -d feat/tv1-gsm8k-pipeline
-  ```
+Tạo PR base dev, compare feature/integration, review và merge. Sau đó:
 
----
+```bat
+git switch dev
+git pull --ff-only origin dev
+git rev-parse HEAD
+git archive --format=zip --output="%USERPROFILE%\Downloads\05_full_repository_integrated.zip" HEAD
+```
 
-## 6. Mẹo tránh Conflict cho nhóm 3 người
+Ghi SHA và dùng đúng ZIP mới cho tất cả phiên Kaggle (đặt SOURCE rõ ràng nếu tên ZIP khác tên tự tìm mặc định). Không chạy từ bản 05 cũ khi đã có thay đổi code.
 
-1. **Mỗi người chỉ sửa đúng notebook của mình:**
-   - TV1 → `notebooks/01_tv1_arithmetic_reasoning.ipynb`
-   - TV2 → `notebooks/02_tv2_commonsense_and_ablation.ipynb`
-   - TV3 → `notebooks/03_tv3_symbolic_ood_and_error_analysis.ipynb`
-2. **Tách file log kết quả riêng trước khi gộp:**
-   - TV1 lưu `results/tv1_*.json`, TV2 lưu `results/tv2_*.json`, TV3 lưu `results/tv3_*.json`.
-   - Khi cập nhật `results/reproduced_metrics.json`, chỉ sửa đúng block benchmark của mình hoặc để TV3 tổng hợp vào `reproduced_metrics.json` rồi chạy `python scripts/generate_comparison_table.py`.
-3. **Nếu lỡ gặp conflict khi tạo PR:**
-   ```bash
-   git checkout main
-   git pull origin main
-   git checkout <ten-nhanh-cua-ban>
-   git merge main
-   # Mở file bị conflict trong VS Code, chọn phần giữ lại, lưu file rồi chạy:
-   git add .
-   git commit -m "chore: resolve merge conflict with main"
-   git push
-   ```
+## 4. Chạy thực nghiệm: ưu tiên phần riêng trước
+
+Cả ba dùng cùng bản source tích hợp, chọn notebook và config đúng vai trò, PILOT rồi FULL theo quota; xem hướng dẫn `docs/kaggle_guide.md` sau khi tích hợp. Lưu checkpoint và results.zip của mình. Gửi ba file kết quả cho điều phối. Từ gốc repo tích hợp, đặt ZIP kết quả cạnh nhau rồi chạy:
+
+```bat
+python -m analysis.merge_results ck-arithmetic-results.zip ck-commonsense-results.zip ck-symbolic-results.zip --out team_report
+```
+
+Notebook 04 chạy SMOKE_TEST để kiểm chứng tổng; FULL riêng sau các lượt thành viên nếu đủ quota. Dùng OUTPUT riêng, lưu ck-full-results.zip riêng. Không gộp kết quả full với ba ZIP thành viên như dữ liệu độc lập; so sánh hai lượt và ghi cấu hình, SHA, số mẫu thực tế. Nếu thiếu quota, giữ kết quả đã chạy thật và báo phần thiếu. Không commit weights, cache, credentials; chọn kết quả và minh chứng phù hợp để đưa lên GitHub.
+
+## 5. Chốt phiên bản chính thức
+
+Sau khi hoàn tất kiểm thử, review báo cáo và lưu kết quả, tạo PR `base: main`, `compare: dev`. Review toàn bộ thay đổi và merge; giữ backup/old-structure. Không force push. Xem [bảng sở hữu](file_ownership.md) và [phân công](work_division_3_members.md).

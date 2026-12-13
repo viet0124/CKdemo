@@ -1,1 +1,1 @@
-"""Core package for Chain-of-Thought Prompting reproduction (Wei et al., 2022)."""
+"""Few-shot Qwen2.5 evaluation."""

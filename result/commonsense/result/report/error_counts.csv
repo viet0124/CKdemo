@@ -1,0 +1,17 @@
+bench,model,method,status,n
+commonsenseqa,0.5B,cot,wrong,107
+commonsenseqa,0.5B,cot,correct,92
+commonsenseqa,0.5B,cot,invalid,1
+commonsenseqa,0.5B,standard,correct,91
+commonsenseqa,0.5B,standard,wrong,109
+commonsenseqa,14B,cot,correct,157
+commonsenseqa,14B,cot,invalid,12
+commonsenseqa,14B,cot,wrong,31
+commonsenseqa,14B,standard,correct,167
+commonsenseqa,14B,standard,wrong,33
+commonsenseqa,3B,cot,correct,147
+commonsenseqa,3B,cot,wrong,50
+commonsenseqa,3B,cot,invalid,3
+commonsenseqa,3B,standard,correct,153
+commonsenseqa,3B,standard,wrong,44
+commonsenseqa,3B,standard,invalid,3
