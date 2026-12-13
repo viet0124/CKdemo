@@ -1,0 +1,77 @@
+{
+  "is_mock": false,
+  "manual_error_annotation_n": 0,
+  "tab2_pinned": [
+    {
+      "label": "[GSM8K · 0.5B] #845 — CoT loạn logic (chưa đạt ngưỡng scaling)",
+      "sample_id": "845",
+      "bench": "gsm8k",
+      "model": "0.5B",
+      "story": "Ở 0.5B, cả Standard (10) và CoT (13) đều sai; CoT suy diễn loạn ('20 - 5 = 15 học sinh chỉ giỏi tiếng Anh', rồi cộng 5 + 8 = 13)."
+    },
+    {
+      "label": "[GSM8K · 3B] #845 — CoT gần đúng, thiếu 1 bước (One-step missing)",
+      "sample_id": "845",
+      "bench": "gsm8k",
+      "model": "3B",
+      "story": "Cùng câu #845 ở 3B: CoT đã tính đúng số bạn giỏi cả hai môn (20 - 5 - 8 = 7), nhưng quên cộng thêm 5 bạn chỉ giỏi Toán → lỗi One-step missing (Appendix D.2)."
+    },
+    {
+      "label": "[GSM8K · 14B] #845 — Standard sai (13) → CoT đúng trọn vẹn (12)",
+      "sample_id": "845",
+      "bench": "gsm8k",
+      "model": "14B",
+      "story": "Cùng câu #845 ở 14B: Standard vẫn sai (13), trong khi CoT hoàn tất đủ 2 bước: 20 - (5 + 8) = 7 rồi 5 + 7 = 12."
+    },
+    {
+      "label": "[GSM8K · 0.5B] #1184 — Lỗi tính toán thuần túy (Calculator: 286 → 306)",
+      "sample_id": "1184",
+      "bench": "gsm8k",
+      "model": "0.5B",
+      "story": "Minh họa Calculator error only (Appendix D.2): CoT lập luận đúng (850 / 50 = 17 túi, 17 × 18) nhưng tính nhầm = 286; hậu xử lý External Calculator sửa đúng thành 306."
+    },
+    {
+      "label": "[Coin Flip OOD-4 · 14B] Standard sai → CoT đạt 100% OOD",
+      "sample_id": "main-4-001",
+      "bench": "coin_flip",
+      "model": "14B",
+      "story": "Exemplar chỉ có 2 bước (in-domain), nhưng ở OOD 4 bước, Standard đoán nhầm 'no', còn CoT đếm chính xác 2 lần lật (chẵn → 'yes'). Trên tập OOD-4, 14B CoT đạt 100.0% (0.0pp drop)."
+    },
+    {
+      "label": "[Last Letter OOD-4 · 14B] Standard sụp đổ (0%) → CoT nối đúng",
+      "sample_id": "main-4-002",
+      "bench": "last_letter",
+      "model": "14B",
+      "story": "Trên OOD 4 từ, Standard 14B đạt 0.0% (trả 'id'), còn CoT tách từng chữ cái cuối ('l','s','t','z') và ghép đúng 'lstz'."
+    },
+    {
+      "label": "[CSQA · 14B] CoT sửa đúng nhờ loại trừ ngữ nghĩa",
+      "sample_id": "2435de612dd69f2012b9e40d6af4ce38",
+      "bench": "commonsenseqa",
+      "model": "14B",
+      "story": "Standard chọn nhầm (d) farming areas; CoT so sánh các vùng đất nông nghiệp và chọn đúng (a) midwest."
+    },
+    {
+      "label": "[CSQA · 14B] Standard đúng (c) hand, CoT suy diễn lệch → sai (a)",
+      "sample_id": "9221962ed3a6094e5c8f33785ce048cd",
+      "bench": "commonsenseqa",
+      "model": "14B",
+      "story": "Minh họa vì sao CoT không tạo lợi ích thống kê trên CSQA (14B: 83.5% → 78.5%, p=0.087): câu hỏi hỏi 'dùng gì để bắt sứa' (hand), CoT lại suy luận sang 'nơi tìm thấy sứa' (adriatic sea)."
+    },
+    {
+      "label": "[CSQA · 14B] Đáp án đúng nhưng lý do vô lý (Unfaithful CoT)",
+      "sample_id": "1729c737ff92cf558efecde2c6cafc5e",
+      "bench": "commonsenseqa",
+      "model": "14B",
+      "story": "Minh họa hạn chế của CoT: nhãn gold là (c) shin splints (chấn thương cẳng chân, không phải đồ mặc), nhưng CoT vẫn tự hợp thức hóa 'only shin splints are worn during physical activities' để khớp đáp án."
+    },
+    {
+      "label": "[CSQA · 14B] Lỗi format trích xuất (invalid): model viết '(a) theater'",
+      "sample_id": "1272e693cf9152e7ac71095c643676b5",
+      "bench": "commonsenseqa",
+      "model": "14B",
+      "story": "Minh họa 12 ca invalid ở 14B CoT: lập luận hoàn toàn đúng và kết luận '(a) theater', nhưng bộ trích xuất cũ chỉ khớp '(a)' đứng riêng nên chấm None."
+    }
+  ],
+  "tab3_pinned": []
+}

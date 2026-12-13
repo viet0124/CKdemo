@@ -74,7 +74,12 @@ def load_qwen_base_model(size: str):
 
     model_id, rev = get_pinned_model_spec(size)
     kwargs = dict(revision=rev, trust_remote_code=False)
-    tok = AutoTokenizer.from_pretrained(model_id, padding_side="left", **kwargs)
+    try:
+        tok = AutoTokenizer.from_pretrained(model_id, padding_side="left", local_files_only=True, **kwargs)
+        offline_kwargs = dict(**kwargs, local_files_only=True)
+    except Exception:
+        tok = AutoTokenizer.from_pretrained(model_id, padding_side="left", **kwargs)
+        offline_kwargs = kwargs
     tok.pad_token = tok.eos_token
 
     if torch.cuda.is_available():
@@ -87,16 +92,16 @@ def load_qwen_base_model(size: str):
                 bnb_4bit_compute_dtype=torch.float16,
             )
             model = AutoModelForCausalLM.from_pretrained(
-                model_id, torch_dtype=torch.float16, device_map="auto", quantization_config=quant, **kwargs
+                model_id, torch_dtype=torch.float16, device_map="auto", quantization_config=quant, **offline_kwargs
             ).eval()
             device_label = f"CUDA 4-bit NF4 ({torch.cuda.get_device_name(0)})"
         except Exception:
             model = AutoModelForCausalLM.from_pretrained(
-                model_id, torch_dtype=torch.float16, device_map="auto", **kwargs
+                model_id, torch_dtype=torch.float16, device_map="auto", **offline_kwargs
             ).eval()
             device_label = f"CUDA fp16 ({torch.cuda.get_device_name(0)})"
     else:
-        model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.float32, **kwargs).eval()
+        model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.float32, **offline_kwargs).eval()
         device_label = "CPU fp32"
 
     return model, tok, device_label

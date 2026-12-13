@@ -149,7 +149,7 @@ def build_interactive_scaling_chart(
 
     x_max = 750.0 if show_palm_ref else max(22.0, max(ticks) * 1.5)
     x_scale = alt.Scale(type="log", domain=[0.38, x_max], nice=False)
-    y_scale = alt.Scale(domain=[-4, 106])
+    y_scale = alt.Scale(domain=[-6, 112])
 
     series_domain = [
         "Qwen2.5 Base — Standard",
@@ -163,6 +163,7 @@ def build_interactive_scaling_chart(
     x_axis = alt.Axis(
         values=ticks,
         labelExpr="datum.value + 'B'",
+        labelOverlap=True,
         title="Kích thước mô hình — Số tham số (thang log)",
         labelFontSize=11,
         titleFontSize=11.5,
@@ -194,7 +195,7 @@ def build_interactive_scaling_chart(
 
     # Subtle shaded reference region for PaLM (>= 22B) to visually separate families
     if show_palm_ref and bench.lower() in PALM_REFERENCE:
-        zone_df = pd.DataFrame([{"x1": 22.0, "x2": x_max, "y1": -4, "y2": 106}])
+        zone_df = pd.DataFrame([{"x1": 22.0, "x2": x_max, "y1": -6, "y2": 112}])
         zone_bg = (
             alt.Chart(zone_df)
             .mark_rect(color="#F0F9FF", opacity=0.55)
@@ -202,8 +203,8 @@ def build_interactive_scaling_chart(
         )
         zone_lbl = (
             alt.Chart(pd.DataFrame([
-                {"x": 2.2, "y": 101, "txt": "Thực nghiệm nhóm (Qwen2.5 Base · 4-bit NF4)"},
-                {"x": 140.0, "y": 101, "txt": "Tham chiếu bài gốc (PaLM)"},
+                {"x": 2.2, "y": 107.5, "txt": "Thực nghiệm nhóm (Qwen2.5 Base · 4-bit NF4)"},
+                {"x": 140.0, "y": 107.5, "txt": "Tham chiếu bài gốc (PaLM)"},
             ]))
             .mark_text(fontSize=9.5, fontStyle="italic", color="#64748B")
             .encode(x=alt.X("x:Q", scale=x_scale), y=alt.Y("y:Q", scale=y_scale), text="txt:N")

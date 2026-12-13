@@ -15,6 +15,7 @@ Run:
 from __future__ import annotations
 
 import html
+import random
 import sys
 from pathlib import Path
 from typing import Any
@@ -211,14 +212,14 @@ ACADEMIC_CSS = """
     color: #92400E;
   }
 
-  /* White chart container */
-  .chart-card {
+  /* White chart card applied strictly to the chart element itself */
+  [data-testid="stVegaLiteChart"] {
     background: #FFFFFF;
     border: 1px solid #E2E6E0;
     border-radius: 12px;
     padding: 14px 16px 8px 16px;
     box-shadow: 0 2px 8px rgba(17, 24, 39, 0.03);
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 
   /* Side-by-side comparison cards (Tab 2 & Tab 3) */
@@ -361,11 +362,25 @@ def _render_scaling_chart(df: pd.DataFrame, bench: str, show_palm: bool, is_mock
     st.pyplot(fig, clear_figure=True)
 
 
-def _render_accuracy_table(df: pd.DataFrame) -> None:
+def _model_sort_key(model_str: str) -> float:
+    try:
+        return float(str(model_str).upper().replace("B", "").strip())
+    except ValueError:
+        return 9999.0
+
+
+def _render_accuracy_table(df: pd.DataFrame, bench_filter: str = "Tất cả") -> None:
     """Full-width academic zebra-striped table with right-aligned tabular numbers."""
-    max_acc = float(df["accuracy"].max()) if "accuracy" in df.columns and not df.empty else None
+    view_df = df.copy()
+    if bench_filter != "Tất cả" and "bench" in view_df.columns:
+        view_df = view_df[view_df["bench"].astype(str).str.lower() == bench_filter.lower()].copy()
+    if not view_df.empty:
+        view_df["_msort"] = view_df["model"].map(_model_sort_key)
+        view_df["_meth_sort"] = view_df["method"].astype(str).str.lower().map(lambda m: 0 if m == "standard" else 1)
+        view_df = view_df.sort_values(["bench", "_msort", "_meth_sort"])
+    max_acc = float(view_df["accuracy"].max()) if "accuracy" in view_df.columns and not view_df.empty else None
     rows_html = []
-    for _, row in df.iterrows():
+    for _, row in view_df.iterrows():
         model = html.escape(f"Qwen2.5-{row.get('model', '')} Base")
         bench = html.escape(str(row.get("bench", "")))
         method = html.escape(str(row.get("method", "")))
@@ -389,8 +404,9 @@ def _render_accuracy_table(df: pd.DataFrame) -> None:
             f'<td class="num">{n_val}/{plan}</td><td class="num">{acc_cell}</td>'
             f'<td class="num">{ci_txt}</td><td class="num">{tok_txt}</td><td class="num">{status_cell}</td></tr>'
         )
+    scope_lbl = f" — {bench_filter.upper()} ({len(view_df)} cấu hình)" if bench_filter != "Tất cả" else f" — Toàn bộ ({len(view_df)} cấu hình)"
     st.markdown(
-        '<div class="sub-caption">Bảng tổng hợp chỉ số các cấu hình thực nghiệm (<code>accuracy_completion.csv</code>)</div>'
+        f'<div class="sub-caption">Bảng tổng hợp chỉ số thực nghiệm (<code>accuracy_completion.csv</code>){html.escape(scope_lbl)}</div>'
         '<div class="acad-table-wrap"><table class="acad-table"><thead><tr>'
         "<th>Mô hình</th><th>Benchmark</th><th>Phương pháp</th>"
         '<th class="num">Tiến độ (n/plan)</th><th class="num">Accuracy (↑)</th>'
@@ -402,10 +418,17 @@ def _render_accuracy_table(df: pd.DataFrame) -> None:
 
 def _render_paired_table(df: pd.DataFrame) -> None:
     """Academic zebra-striped table for paired_comparison.csv."""
+    view_df = df.copy()
+    if not view_df.empty and "model" in view_df.columns:
+        view_df["_msort"] = view_df["model"].map(_model_sort_key)
+        sort_cols = [c for c in ("bench", "_msort", "length") if c in view_df.columns]
+        view_df = view_df.sort_values(sort_cols)
     rows_html = []
-    for _, row in df.iterrows():
+    for _, row in view_df.iterrows():
         model = html.escape(f"Qwen2.5-{row.get('model', '')}")
-        bench = html.escape(str(row.get("bench", "")))
+        bench_raw = str(row.get("bench", ""))
+        length_val = int(row["length"]) if "length" in row and pd.notna(row["length"]) else 0
+        bench = html.escape(f"{bench_raw} (len={length_val})" if length_val > 0 else bench_raw)
         n_p = int(row.get("pairs", row.get("n_paired", 0)))
         std_v = float(row.get("standard_pct", row.get("std_acc", 0.0)))
         cot_v = float(row.get("cot_pct", row.get("cot_acc", 0.0)))
@@ -414,7 +437,11 @@ def _render_paired_table(df: pd.DataFrame) -> None:
         hi = row.get("hi", row.get("ci_high", None))
         ci_txt = f"[{float(lo):+.1f}, {float(hi):+.1f}]" if (pd.notna(lo) and pd.notna(hi)) else "—"
         pval = row.get("mcnemar_p", None)
-        p_txt = f"{float(pval):.4f}" if pd.notna(pval) else "—"
+        if pd.notna(pval):
+            pv = float(pval)
+            p_txt = "< 1e-4" if pv < 1e-4 else f"{pv:.4f}"
+        else:
+            p_txt = "—"
         rows_html.append(
             f"<tr><td><strong>{model}</strong></td><td>{bench}</td>"
             f'<td class="num">{n_p}</td><td class="num">{std_v:.1f}%</td><td class="num">{cot_v:.1f}%</td>'
@@ -452,6 +479,38 @@ def _lookup_group_stats(bundle: DemoBundle, bench: str, model: str) -> str:
     )
 
 
+def _render_options_table(sample: dict[str, Any]) -> None:
+    """Display A–E option text table with GOLD / Standard / CoT badges for multiple-choice samples (CSQA)."""
+    options = sample.get("options") or {}
+    if not options:
+        return
+    gold = str(sample.get("gold", "")).upper()
+    std_p = str(sample.get("std_pred") or "").upper()
+    cot_p = str(sample.get("cot_pred") or "").upper()
+    opt_rows = []
+    for k in ["A", "B", "C", "D", "E"]:
+        if k in options:
+            tags = []
+            if k == gold:
+                tags.append('<span class="badge-inline b-ok">★ GOLD</span>')
+            if k == std_p:
+                tags.append('<span class="badge-inline" style="background:#E5E7EB;color:#374151;">Standard</span>')
+            if k == cot_p:
+                tags.append('<span class="badge-inline" style="background:#DCFCE7;color:#14532D;">CoT</span>')
+            opt_rows.append(
+                f"<tr><td><strong>({k.lower()})</strong></td>"
+                f"<td>{html.escape(str(options[k]))}</td>"
+                f'<td class="num">{" ".join(tags)}</td></tr>'
+            )
+    if opt_rows:
+        st.markdown(
+            '<div class="acad-table-wrap"><table class="acad-table"><thead><tr>'
+            '<th>Nhãn</th><th>Nội dung lựa chọn (Option Text)</th><th class="num">Đánh dấu</th>'
+            f"</tr></thead><tbody>{''.join(opt_rows)}</tbody></table></div>",
+            unsafe_allow_html=True,
+        )
+
+
 def _render_side_by_side(sample: dict[str, Any], bundle: DemoBundle, manual_n: int, story: str = "") -> None:
     st.caption(f"ℹ️ {_lookup_group_stats(bundle, sample['bench'], sample['model'])}")
     if story:
@@ -468,6 +527,7 @@ def _render_side_by_side(sample: dict[str, Any], bundle: DemoBundle, manual_n: i
         f"</div>",
         unsafe_allow_html=True,
     )
+    _render_options_table(sample)
 
     col_std, col_cot = st.columns(2, gap="medium")
     for col, title, raw_key, pred_key, ok_key, trunc_key in [
@@ -585,20 +645,23 @@ def _render_tab1(bundle: DemoBundle) -> None:
             unsafe_allow_html=True,
         )
 
-    # Full-width Academic Table (clean, zero squishing, immediately scannable)
-    _render_accuracy_table(df)
-
-    # Full-width Interactive Scaling Chart right below
-    c_lbl, c_sel, c_chk = st.columns([1.8, 1.0, 1.3])
+    # Full-width Interactive Scaling Chart FIRST (immediately visible above the fold on projector)
+    c_lbl, c_sel, c_chk = st.columns([1.6, 1.1, 1.3])
     with c_lbl:
         st.markdown('<div class="sub-caption" style="margin-top:6px;">Biểu đồ Scaling theo quy mô mô hình (Standard vs CoT)</div>', unsafe_allow_html=True)
     with c_sel:
         selected_bench = st.selectbox("Chọn Benchmark:", benches, index=default_idx, label_visibility="collapsed")
     with c_chk:
         show_palm = st.checkbox("Hiện đường tham chiếu PaLM (8B/62B/540B)", value=True)
-    st.markdown('<div class="chart-card">', unsafe_allow_html=True)
     _render_scaling_chart(df, selected_bench, show_palm=show_palm, is_mock=bundle.is_mock)
-    st.markdown("</div>", unsafe_allow_html=True)
+
+    # Full-width Academic Table (filtered by active benchmark by default, with toggle for all 28 cells)
+    show_all_rows = st.checkbox(
+        f"Hiển thị toàn bộ {len(df)} cấu hình của cả {len(benches)} benchmark",
+        value=(len(benches) <= 1),
+        key="t1_show_all",
+    )
+    _render_accuracy_table(df, bench_filter="Tất cả" if show_all_rows else selected_bench)
 
     # Grouped Secondary Tables for Q&A
     g1, g2 = st.columns(2, gap="medium")
@@ -628,8 +691,8 @@ def _render_tab1(bundle: DemoBundle) -> None:
                 st.info("Chưa có dữ liệu `calculator/accuracy.csv` (chạy khi có GSM8K).")
 
 
-def _render_tab4_live() -> None:
-    _section_heading("04", "Thử nghiệm Trực tiếp — Qwen2.5 Base (Live Q&A)")
+def _render_tab3_live() -> None:
+    _section_heading("03", "Thử nghiệm Trực tiếp — Qwen2.5 Base (Live Q&A)")
     st.markdown(
         '<div class="cmp-card accent-neutral">'
         '<div class="kpi-tag">CHẾ ĐỘ Q&A TÙY CHỌN · KHÔNG CHẠY TRONG 2P30S DEMO CHÍNH</div>'
@@ -648,7 +711,7 @@ def _render_tab4_live() -> None:
     with c2:
         live_size = st.selectbox("Kích thước Qwen2.5 Base:", ["0.5B", "1.5B", "3B", "7B"], index=0, key="live_size")
     with c3:
-        timeout_sec = st.number_input("Timeout (giây/lượt):", min_value=5, max_value=60, value=25, step=5, key="live_timeout")
+        timeout_sec = st.number_input("Timeout (giây/lượt):", min_value=10, max_value=120, value=45, step=5, key="live_timeout")
 
     default_questions = {
         "gsm8k": "Roger has 5 tennis balls. He buys 2 more cans of tennis balls. Each can has 3 tennis balls. How many tennis balls does he have now?",
@@ -736,8 +799,8 @@ def _render_tab2(bundle: DemoBundle) -> None:
                     _render_side_by_side(match, bundle, manual_n, story=chosen.get("story", ""))
         else:
             benches = ["Tất cả"] + sorted({s["bench"] for s in bundle.samples})
-            models = ["Tất cả"] + sorted({s["model"] for s in bundle.samples})
-            c1, c2, c3, c4 = st.columns([1.1, 0.9, 1.3, 0.8])
+            models = ["Tất cả"] + sorted({s["model"] for s in bundle.samples}, key=_model_sort_key)
+            c1, c2, c3, c4, c5 = st.columns([1.0, 0.85, 1.25, 0.75, 0.85])
             with c1:
                 b_sel = st.selectbox("Benchmark:", benches, key="t2_bench")
             with c2:
@@ -749,8 +812,23 @@ def _render_tab2(bundle: DemoBundle) -> None:
                     key="t2_status",
                 )
             filtered = _filter_samples(bundle.samples, b_sel, m_sel, st_sel)
+            max_idx = max(1, len(filtered))
+            if "t2_idx" not in st.session_state or st.session_state["t2_idx"] > max_idx or st.session_state["t2_idx"] < 1:
+                st.session_state["t2_idx"] = 1
+
+            def _roll_t2(limit: int = max_idx) -> None:
+                if limit <= 1:
+                    st.session_state["t2_idx"] = 1
+                else:
+                    cur = int(st.session_state.get("t2_idx", 1))
+                    choices = [n for n in range(1, limit + 1) if n != cur]
+                    st.session_state["t2_idx"] = random.choice(choices)
+
             with c4:
-                idx = st.number_input("Ca số:", min_value=1, max_value=max(1, len(filtered)), value=1, step=1)
+                idx = st.number_input("Ca số:", min_value=1, max_value=max_idx, step=1, key="t2_idx")
+            with c5:
+                st.markdown('<div style="height:28px;"></div>', unsafe_allow_html=True)
+                st.button("🎲 Ngẫu nhiên", key="t2_roll_btn", use_container_width=True, on_click=_roll_t2, disabled=(len(filtered) <= 1))
             if not filtered:
                 st.info(f"Hiện **0 / 0** ca thỏa bộ lọc `{st_sel}`.")
             else:
@@ -759,131 +837,6 @@ def _render_tab2(bundle: DemoBundle) -> None:
                     f"*(Nhãn `error_type`: nhóm gán thủ công, n = {manual_n} mẫu)*"
                 )
                 _render_side_by_side(filtered[int(idx) - 1], bundle, manual_n)
-
-
-def _render_csqa_kpi_strip(bundle: DemoBundle) -> None:
-    pdf = bundle.paired_df
-    if pdf is None or pdf.empty or "bench" not in pdf.columns:
-        return
-    csqa_p = pdf[pdf["bench"].astype(str).str.lower() == "commonsenseqa"].copy()
-    if csqa_p.empty:
-        return
-
-    cols = st.columns(min(3, len(csqa_p)), gap="medium")
-    all_nonsig = True
-    for i, (_, row) in enumerate(csqa_p.head(3).iterrows()):
-        std_v = float(row.get("standard_pct", row.get("std_acc", 0.0)))
-        cot_v = float(row.get("cot_pct", row.get("cot_acc", 0.0)))
-        gain = float(row.get("gain_pp", row.get("delta_pp", 0.0)))
-        pval = row.get("mcnemar_p", None)
-        lo = row.get("lo", row.get("ci_low", None))
-        hi = row.get("hi", row.get("ci_high", None))
-        if pd.notna(pval) and float(pval) < 0.05:
-            all_nonsig = False
-        p_txt = f"McNemar p = {float(pval):.3f}" if pd.notna(pval) else ""
-        ci_txt = f"95% CI [{float(lo):+.1f}, {float(hi):+.1f}]" if (pd.notna(lo) and pd.notna(hi)) else ""
-        with cols[i]:
-            st.markdown(
-                _kpi_light_html(
-                    f"0{i + 1} // QWEN2.5-{row['model']} BASE",
-                    f"Standard {std_v:.1f}% → CoT {cot_v:.1f}%",
-                    f"{gain:+.1f} pp",
-                    f"{ci_txt} · {p_txt}",
-                ),
-                unsafe_allow_html=True,
-            )
-
-    if all_nonsig:
-        st.info(
-            "**Diễn giải thống kê (n = 200):** Mọi mức chênh lệch đều **không có ý nghĩa thống kê** (McNemar p ≥ 0.05) — "
-            "nên kết luận **không phát hiện lợi ích của CoT trên CSQA** (không khẳng định CoT gây hại). "
-            "Điều này **khớp tinh thần bài gốc**: PaLM 540B chỉ tăng nhẹ (78.1→79.9%) còn GPT-3 175B cũng thấp hơn Standard (79.5→73.5%, Table 4)."
-        )
-
-
-def _render_tab3(bundle: DemoBundle) -> None:
-    _render_mock_banner(bundle)
-    _section_heading("03", "Góc nhìn TV2 — CommonsenseQA (Đối chiếu A–E & Bất đồng 2 chiều)")
-    _render_csqa_kpi_strip(bundle)
-
-    if bundle.accuracy_df is not None and not bundle.accuracy_df.empty:
-        st.markdown('<div class="chart-card">', unsafe_allow_html=True)
-        _render_scaling_chart(bundle.accuracy_df, "commonsenseqa", show_palm=True, is_mock=bundle.is_mock)
-        st.markdown("</div>", unsafe_allow_html=True)
-
-    csqa_samples = [s for s in bundle.samples if s["bench"].lower() == "commonsenseqa"]
-    if not csqa_samples:
-        st.warning("Chưa có mẫu `commonsenseqa` trong `samples.jsonl`.")
-        return
-
-    manual_n = int(bundle.pinned.get("manual_error_annotation_n", 0))
-    pinned_csqa = bundle.pinned.get("tab3_pinned", [])
-    chosen_sample: dict[str, Any] | None = None
-    story = ""
-
-    st.markdown('<div class="sub-caption">Cặp bất đồng 2 chiều & Bảng đối chiếu lựa chọn A–E</div>', unsafe_allow_html=True)
-    if pinned_csqa:
-        lbl = st.selectbox("Chọn ca CSQA ghim sẵn:", [p["label"] for p in pinned_csqa])
-        p_item = next(p for p in pinned_csqa if p["label"] == lbl)
-        story = p_item.get("story", "")
-        chosen_sample = next(
-            (s for s in csqa_samples if s["sample_id"] == p_item["sample_id"] and s["model"].upper() == p_item["model"].upper()),
-            csqa_samples[0],
-        )
-    else:
-        c_dir, c_mod, c_num = st.columns([1.4, 0.9, 0.7])
-        with c_dir:
-            direction = st.selectbox(
-                "Hướng bất đồng:",
-                ["CoT đúng / Std sai", "Std đúng / CoT sai", "Tất cả bất đồng (Std ≠ CoT)"],
-                key="t3_dir",
-            )
-        with c_mod:
-            csqa_models = ["Tất cả"] + sorted({s["model"] for s in csqa_samples})
-            m3 = st.selectbox("Model:", csqa_models, index=len(csqa_models) - 1, key="t3_mod")
-        pool = [s for s in csqa_samples if m3 == "Tất cả" or s["model"] == m3]
-        if direction == "CoT đúng / Std sai":
-            pool = [s for s in pool if s.get("cot_correct") and not s.get("std_correct")]
-        elif direction == "Std đúng / CoT sai":
-            pool = [s for s in pool if s.get("std_correct") and not s.get("cot_correct")]
-        else:
-            pool = [s for s in pool if s.get("std_correct") != s.get("cot_correct")]
-        with c_num:
-            idx = st.number_input("Ca:", min_value=1, max_value=max(1, len(pool)), value=1, step=1, key="t3_idx")
-        if pool:
-            st.caption(f"Hiện **{int(idx)} / {len(pool)}** ca `{direction}`")
-            chosen_sample = pool[int(idx) - 1]
-        else:
-            st.info(f"Không có ca nào thỏa `{direction}` cho model `{m3}`.")
-
-    if chosen_sample is not None:
-        options = chosen_sample.get("options") or {}
-        if options:
-            gold = str(chosen_sample.get("gold", "")).upper()
-            std_p = str(chosen_sample.get("std_pred") or "").upper()
-            cot_p = str(chosen_sample.get("cot_pred") or "").upper()
-            opt_rows = []
-            for k in ["A", "B", "C", "D", "E"]:
-                if k in options:
-                    tags = []
-                    if k == gold:
-                        tags.append('<span class="badge-inline b-ok">★ GOLD</span>')
-                    if k == std_p:
-                        tags.append('<span class="badge-inline" style="background:#E5E7EB;color:#374151;">Standard</span>')
-                    if k == cot_p:
-                        tags.append('<span class="badge-inline" style="background:#DCFCE7;color:#14532D;">CoT</span>')
-                    opt_rows.append(
-                        f"<tr><td><strong>({k.lower()})</strong></td>"
-                        f"<td>{html.escape(str(options[k]))}</td>"
-                        f'<td class="num">{" ".join(tags)}</td></tr>'
-                    )
-            st.markdown(
-                '<div class="acad-table-wrap"><table class="acad-table"><thead><tr>'
-                '<th>Nhãn</th><th>Nội dung lựa chọn (Option Text)</th><th class="num">Đánh dấu</th>'
-                f"</tr></thead><tbody>{''.join(opt_rows)}</tbody></table></div>",
-                unsafe_allow_html=True,
-            )
-        _render_side_by_side(chosen_sample, bundle, manual_n, story=story)
 
 
 def _render_sidebar_file_status(report_dir: Path, demo_dir: Path) -> None:
@@ -928,7 +881,7 @@ def main() -> None:
         demo_rel = st.text_input("Samples/Pinned (tương đối):", value="demo/data")
         st.markdown("---")
         st.markdown("**Chế độ:** `100% Offline Replay`")
-        st.caption("Kịch bản 2p30s: **01 → 02 → 03** (1 người cầm chuột).")
+        st.caption("Kịch bản 2p30s: **01 → 02** (Tab 03 cho Q&A Live).")
 
     report_path = _resolve_rel(report_rel)
     demo_path = _resolve_rel(demo_rel)
@@ -955,20 +908,17 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    tab1, tab2, tab3, tab4 = st.tabs([
+    tab1, tab2, tab3 = st.tabs([
         "01 · Tổng hợp chỉ số",
         "02 · So sánh trực tiếp",
-        "03 · Góc nhìn TV2 (CSQA)",
-        "04 · Thử câu hỏi mới (Live Q&A)",
+        "03 · Thử câu hỏi mới (Live Q&A)",
     ])
     with tab1:
         _render_tab1(bundle)
     with tab2:
         _render_tab2(bundle)
     with tab3:
-        _render_tab3(bundle)
-    with tab4:
-        _render_tab4_live()
+        _render_tab3_live()
 
 
 if __name__ == "__main__":
