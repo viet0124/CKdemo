@@ -4,7 +4,7 @@
 
 - **Tên học phần:** Các Hệ thống Thông minh
 - **Lớp học phần:** `22nh10`
-- **Nhóm thực hiện:** `Nhóm 09`
+- **Nhóm thực hiện:** `Nhóm 13`
 - **Giảng viên hướng dẫn:** TS. Ninh Khánh Duy
 - **Đề tài (Bài báo nâng cao):** *Chain-of-Thought Prompting Elicits Reasoning in Large Language Models* — Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter, Fei Xia, Ed Chi, Quoc Le, Denny Zhou (NeurIPS 2022, [arXiv:2201.11903](https://arxiv.org/abs/2201.11903))
 - **Bài báo cơ sở (Baseline):** *Language Models are Few-Shot Learners* — Tom B. Brown et al. (NeurIPS 2020, [arXiv:2005.14165](https://arxiv.org/abs/2005.14165))
@@ -13,9 +13,9 @@
 
 | Vai trò | Họ và tên | MSSV | GitHub ID | Phụ trách chính & Nhánh đóng góp |
 | :--- | :--- | :---: | :--- | :--- |
-| **TV1** | Cao Đình Thành | `[Điền MSSV]` | [`@thanhk22`](https://github.com/thanhk22) | **Arithmetic (GSM8K & External Calculator)**, Model Loader & Inference (`feature/arithmetic`, `result/arithmetic`) |
+| **TV1** | Cao Đình Thành | `102220210` | [`@thanhk22`](https://github.com/thanhk22) | **Arithmetic (GSM8K & External Calculator)**, Model Loader & Inference (`feature/arithmetic`, `result/arithmetic`) |
 | **TV2** | Nguyễn Quốc Việt | `102220217` | [`@viet0124`](https://github.com/viet0124) | **Commonsense (CommonsenseQA)**, Dataset Loader, Prompt Builder, Quản lý repo & Demo UI (`feature/commonsense`, `result/commonsense`, `feature/demo-ui`) |
-| **TV3** | `Trần Bi Tôn` | `[Điền MSSV]` | [`@tranbiton1803`](https://github.com/tranbiton1803) | **Symbolic (Coin Flip, Last Letter)**, Evaluator, Checkpoint, Thống kê & Tích hợp pipeline (`feature/symbolic`, `feature/integration`, `result/symbolic`) |
+| **TV3** | Trần Bi Tôn | `102220213` | [`@tranbiton1803`](https://github.com/tranbiton1803) | **Symbolic (Coin Flip, Last Letter)**, Evaluator, Checkpoint, Thống kê & Tích hợp pipeline (`feature/symbolic`, `feature/integration`, `result/symbolic`) |
 
 ---
 
