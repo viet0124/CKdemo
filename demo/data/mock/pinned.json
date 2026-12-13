@@ -1,0 +1,58 @@
+{
+  "source": "MOCK",
+  "is_mock": true,
+  "manual_error_annotation_n": 9,
+  "tab2_pinned": [
+    {
+      "label": "Preset 1 — GSM8K (0.5B): CoT vô nghĩa (chưa đạt ngưỡng scaling)",
+      "sample_id": "mock_gsm8k_001",
+      "bench": "gsm8k",
+      "model": "0.5B",
+      "story": "Ở 0.5B, cả Standard và CoT đều sai; CoT tự cộng nhầm bước 23 + 20 = 43 (semantic/incoherent)."
+    },
+    {
+      "label": "Preset 2 — GSM8K (14B): Standard sai → CoT đúng",
+      "sample_id": "mock_gsm8k_001",
+      "bench": "gsm8k",
+      "model": "14B",
+      "story": "Cùng câu hỏi trên nhưng ở 14B: Standard vẫn sai (27), còn CoT tách đúng 2 bước (23 - 20 = 3; 3 + 6 = 9)."
+    },
+    {
+      "label": "Preset 3 — Coin Flip OOD 4 bước (14B): Standard sụp đổ → CoT khái quát được",
+      "sample_id": "mock_cf_ood4_001",
+      "bench": "coin_flip",
+      "model": "14B",
+      "story": "Exemplar chỉ có 2 bước (in-domain) nhưng ở 4 bước (OOD), CoT vẫn đếm đúng 3 lần lật (số lẻ → no)."
+    },
+    {
+      "label": "Preset 4 — GSM8K (14B): Calculator error only (Appendix D.2)",
+      "sample_id": "mock_gsm8k_002",
+      "bench": "gsm8k",
+      "model": "14B",
+      "story": "Lập luận và phép tính đúng (3 * 25 * 8) nhưng tự tính nhầm = 300; máy tính ngoài (+ ext. calc) sửa được ngay."
+    }
+  ],
+  "tab3_pinned": [
+    {
+      "label": "CSQA #1 (14B) — CoT sửa đúng nhờ loại trừ ngữ nghĩa",
+      "sample_id": "mock_csqa_001",
+      "bench": "commonsenseqa",
+      "model": "14B",
+      "story": "Standard chọn nhầm (b) accomplishing; CoT suy luận 'something that can be built' → (d) momentum."
+    },
+    {
+      "label": "CSQA #2 (14B) — CoT lập luận nghe hợp lý nhưng chọn sai",
+      "sample_id": "mock_csqa_002",
+      "bench": "commonsenseqa",
+      "model": "14B",
+      "story": "Minh họa hạn chế: Standard đúng (d) lots of attention, còn CoT bị cuốn theo lập luận nghe có lý về (a) bone."
+    },
+    {
+      "label": "CSQA #3 (3B) — Đúng nhưng lập luận thiếu chặt (correct by chance)",
+      "sample_id": "mock_csqa_003",
+      "bench": "commonsenseqa",
+      "model": "3B",
+      "story": "Minh họa giới hạn của bài toán trắc nghiệm: có thể ra đúng nhãn dù chuỗi suy luận lỏng lẻo."
+    }
+  ]
+}

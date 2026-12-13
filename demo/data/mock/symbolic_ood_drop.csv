@@ -1,0 +1,9 @@
+model,bench,method,n_per_length,acc_len2_id,acc_len3_ood,acc_len4_ood,drop_2_to_4,note
+0.5B,coin_flip,standard,50,52.0,50.0,50.0,-2.0,MOCK_DATA
+0.5B,coin_flip,cot,50,54.0,52.0,50.0,-4.0,MOCK_DATA
+3B,coin_flip,standard,50,54.0,50.0,50.0,-4.0,MOCK_DATA
+3B,coin_flip,cot,50,82.0,66.0,58.0,-24.0,MOCK_DATA
+14B,coin_flip,standard,50,58.0,52.0,50.0,-8.0,MOCK_DATA
+14B,coin_flip,cot,50,98.0,90.0,80.0,-18.0,MOCK_DATA
+14B,last_letter,standard,50,18.0,2.0,0.0,-18.0,MOCK_DATA
+14B,last_letter,cot,50,94.0,72.0,50.0,-44.0,MOCK_DATA

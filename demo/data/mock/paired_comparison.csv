@@ -1,0 +1,10 @@
+model,bench,n_paired,std_acc,cot_acc,delta_pp,ci_low,ci_high,cot_only_correct,std_only_correct,mcnemar_p,note
+0.5B,gsm8k,300,4.0,2.7,-1.3,-3.8,1.1,4,8,0.3877,MOCK_DATA
+3B,gsm8k,300,10.7,24.3,13.6,8.2,19.1,52,11,0.0001,MOCK_DATA
+7B,gsm8k,300,14.3,41.0,26.7,20.5,32.8,88,8,0.0001,MOCK_DATA
+14B,gsm8k,180,17.8,54.4,36.6,28.1,45.2,71,5,0.0001,MOCK_DATA
+0.5B,commonsenseqa,200,24.5,22.0,-2.5,-8.1,3.1,16,21,0.5114,MOCK_DATA
+3B,commonsenseqa,200,54.0,56.5,2.5,-3.6,8.6,24,19,0.5424,MOCK_DATA
+14B,commonsenseqa,200,73.5,75.0,1.5,-3.9,6.9,17,14,0.7201,MOCK_DATA
+14B,coin_flip,150,53.3,89.3,36.0,27.0,45.0,58,4,0.0001,MOCK_DATA
+14B,last_letter,150,6.7,72.0,65.3,57.1,73.6,99,1,0.0001,MOCK_DATA
